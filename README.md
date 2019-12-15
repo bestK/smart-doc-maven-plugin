@@ -1,10 +1,15 @@
-# smart-doc-maven-plugin
-## Description 
-##### 基于smart-doc项目开发的maven插件
+<h1 align="center"><a href="https://github.com/shalousun/smart-doc-maven-plugin" target="_blank">Smart-Doc Maven Plugin</a></h1>
 
---------------------------------------------------------------------------------------------------------------
-## 使用说明
-### 在pom.xml 添加该插件 指定configFile位置和projectName项目名称 
+## Introduce
+`smart-doc-maven-plugin`是`smart-doc`官方团队开发的`maven`插件，该插件从`smart-doc 1.7.9`版本开始提供，
+使用`smart-doc-maven-plugin`更方便用户集成到自己的项目中，集成也更加轻量，你不再需要在项目中编写单元测试来
+启动`smart-doc`扫描代码分析生成接口文档。可以直接运行`maven`命令
+或者是`IDE`中点击`smart-doc-maven-plugin`预设好的`goal`即可生成接口文档。
+
+[关于smart-doc](ttps://gitee.com/sunyurepository/smart-doc)
+
+## Getting started
+### Add plugin
 ```
 <plugin>
     <groupId>com.github.shalousun</groupId>
@@ -26,135 +31,123 @@
     </executions>
 </plugin>
 ```
-smart-doc-maven-plugin提供的goal包括：html、markDown、postman。
-------------------------------------------------------------------------------------------------------------------
-## ApiConfig配置项
-##### 采用json格式配置<br> json文件位置为pom中configFile中配置的路径
-
-### smart.json 文件内容：
+### Create a json config 
+在自己的项目中创建一个`json`配置文件，`smart-doc-maven-plugin`插件会根据这个配置生成项目的接口文档。
+例如在项目中创建`/src/main/resources/smart-doc.json`。配置内容参考如下。
 ```
-//smart.json
 {
-   //项目地址  --> config.setServerUrl("http://localhost:8080");
-  "serverUrl": "http://127.0.0.1",
-  
-  /*开启严格检查 开启严格检查后 要求public method必须加注释 默认false --> config.setStrict(true);
-   If the strict mode is set to true, Smart-doc forces that the public method in each interface in the code has a comment.
-  */
-  "isStrict": false,
-  
-  /*设置所有文档在一个文件 --> config.setAllInOne(true);
-  When AllInOne is set to true, the document generation of all interfaces is merged into a Markdown or AsciiDoc document,
-   and the error code list is output to the bottom of the document.
-   */
-  "allInOne": true,
-  
-  /*文档保存路径--> config.setOutPath("d:\\md");*/
-  "outPath": "D://md2",
-  
-  /*是否覆盖原来的md文档 allinone：true有效 --> config.setCoverOld(true);*/
-  "coverOld": true,
-  
-  /*当有多个module时使用 非必须 --> config.setPackageFilters("com.power.doc.controller");*/
-  "packageFilters": "",
-  
-  /*生成html时加密文档名不暴露controller的名称 默认暴露 非必要情况不要设置true */
-  "md5EncryptedHtmlName": false,
-  
-  /*项目名称 --> config.setProjectName("Your project name");*/
-  "projectName": "smart-doc",
-  
-  /*跳过 transient 字段 默认true 非必须*/
-  "skipTransientField": true,
-  
-  /*数据字典 非必须*/
-  "dataDictionaries": [
+  "serverUrl": "http://127.0.0.1", //设置服务器地址,非必须
+  "isStrict": false, //是否开启严格模式
+  "allInOne": true,  //是否将文档合并到一个文件中，一般推荐为true
+  "outPath": "D://md2", //指定文档的输出路径
+  "coverOld": true,  //是否覆盖旧的文件，主要用于mardown文件覆盖
+  "packageFilters": "",//controller包过滤，多个包用英文逗号隔开
+  "md5EncryptedHtmlName": false,//只有每个controller生成一个html文件是才使用
+  "projectName": "smart-doc",//配置自己的项目名称
+  "skipTransientField": true,//目前未实现
+  "dataDictionaries": [ //配置数据字典，没有需求可以不设置
     {
-      //字典名称
-      "title": "title",
-      //字典包含的枚举类型 参考（） https://github.com/shalousun/api-doc-test/blob/master/src/main/java/com/power/doc/enums/ErrorCodeEnum.java
-      "enumClassName": "com.power.doc.enums.ErrorCodeEnum",
-      //枚举的value
-      "codeField": "code",
-      //枚举的desc
-      "descField": "desc"
+      "title": "订单状态", //数据字典的名称
+      "enumClassName": "com.power.doc.enums.OrderEnum", //数据字典枚举类名称
+      "codeField": "code",//数据字典字典码对应的字段名称
+      "descField": "desc"//数据字典对象的描述信息字典
     }
   ],
-  
-  /*错误码字典  配置同上 非必须*/
-  "errorCodeDictionaries": [{
+
+  "errorCodeDictionaries": [{ //错误码列表，没有需求可以不设置
     "title": "title",
-    "enumClassName": "com.power.doc.enums.ErrorCodeEnum",
-    "codeField": "codeField",
-    "descField": "descField"
+    "enumClassName": "com.power.doc.enums.ErrorCodeEnum", //错误码枚举类
+    "codeField": "code",//错误码的code码字段名称
+    "descField": "desc"//错误码的描述信息对应的字段名
   }],
-  
-  /*allinone：true时 有效 设置更改日志 非必须*/
-  "revisionLogs": [
-   { 
-      //版本号
-      "version": "1.0",
-      //状态
-      "status": "use",
-      //作者
-      "author": "author",
-      //更改时间
-      "revisionTime": "2019-10-12",
-     //描述信息
-      "remarks": "desc"
+
+  "revisionLogs": [ //设置文档变更记录，没有需求可以不设置
+    {
+      "version": "1.0", //文档版本号
+      "status": "update", //变更操作状态，一般为：创建、更新等
+      "author": "author", //文档变更作者
+      "remarks": "desc" //变更描述
     }
   ],
- 
- /*通用返回示例  非必须*/
-  "customResponseFields": [
+  "customResponseFields": [ //自定义添加字段和注释，api-doc后期遇到同名字段则直接给相应字段加注释，非必须
     {
-      "name": "name",
-      "desc": "desc",
-      "ownerClassName": "ownerClassName",
-      "value": "value"
+      "name": "code",//覆盖响应码字段
+      "desc": "响应代码",//覆盖响应码的字段注释
+      "value": "00000"//设置响应码的值
     }
   ],
-  
-  /*全局请求头设置 非必须*/
-  "requestHeaders": [
+  "requestHeaders": [ //设置请求头，没有需求可以不设置
     {
-      //请求头名称
       "name": "token",
-      //数据类型
       "type": "string",
-      //描述
       "desc": "desc",
-      //是否必须
       "required": false,
-      //版本号
       "since": "-"
     }
   ],
-  
-  /*扫描路径 默认扫描本项目src/main/java 多个module时需要添加path*/
-  "sourceCodePaths": [
+
+  "sourceCodePaths": [ //设置代码路径，默认加载src/main/java, 没有需求可以不设置
     {
-       //项目加载路径 本项目为src/main/java 其他项目为全路径 example： C://program/com/test/program/src/main/java
       "path": "src/main/java",
       "desc": "测试"
     }
   ]
 }
 ```
-## 注意事项
-* ### 1.当设置ErrorCodeDictionary 和 ApiDataDictionary时 保证项目target文件里包含所需的枚举类型字节码文件，否则会抛出classNotFoundException。
-  ### 您可以在插件中添加以下配置解决此问题
+**注意：** 上面的json配置完全使用`smart-doc`的`ApiConfig`转化成json而来。因此项目配置也可以参考`smart-doc`的介绍。
+### Generated document
+#### Use Maven command
 ```
-<executions>
-    <execution>
-        <phase>compile</phase>
-        <goals>
-            <goal>html</goal>
-        </goals>
-    </execution>
-</executions>
+//生成html
+mvn -Dfile.encoding=UTF-8 smart-doc:html
+//生成markdown
+mvn -Dfile.encoding=UTF-8 smart-doc:markdown
+//生成adoc
+mvn -Dfile.encoding=UTF-8 smart-doc:adoc
+//生成postmanjson数据
+mvn -Dfile.encoding=UTF-8 smart-doc:postman
 ```
-* ### 2.goal不是必须项，当你使用Idea时，可以通过maven Helper插件选择生成何种文档，如下图：
-![image.png](https://upload-images.jianshu.io/upload_images/5118042-9cefab064ee3ea93.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
-* ### 3.对于配置文件不理解的地方可以参照[smart-doc](https://gitee.com/sunyurepository/smart-doc) 项目的配置文档。
+**注意：** 尤其在window系统下，如果实际使用maven命令行执行文档生成，可能会出现乱码，因此需要在执行时指定`-Dfile.encoding=UTF-8`。
 
+查看maven的编码
+```
+# mvn -version
+Apache Maven 3.3.3 (7994120775791599e205a5524ec3e0dfe41d4a06; 2015-04-22T19:57:37+08:00)
+Maven home: D:\ProgramFiles\maven\bin\..
+Java version: 1.8.0_191, vendor: Oracle Corporation
+Java home: D:\ProgramFiles\Java\jdk1.8.0_191\jre
+Default locale: zh_CN, platform encoding: GBK
+OS name: "windows 10", version: "10.0", arch: "amd64", family: "dos"
+```
+#### Use IDEA
+当你使用Idea时，可以通过maven Helper插件选择生成何种文档。
+
+![idea中smart-doc-maven插件使用](https://images.gitee.com/uploads/images/2019/1215/004902_b0c153d6_144669.png "idea.png")
+
+### Generated document example
+[点击查看文档生成文档效果图](https://gitee.com/sunyurepository/smart-doc/wikis/文档效果图?sort_id=1652819)
+
+## Building
+如果你需要自己构建，那可以使用下面命令，构建需要依赖Java 1.8。
+```
+mvn clean install -Dmaven.test.skip=true
+```
+## Releases
+[发布记录](https://gitee.com/sunyurepository/smart-doc/blob/master/CHANGELOG.md)
+## Other reference
+- [smart-doc功能使用介绍](https://my.oschina.net/u/1760791/blog/2250962)
+- [smart-doc官方wiki](https://gitee.com/sunyurepository/smart-doc/wikis/Home?sort_id=1652800)
+## License
+smart-doc-maven-plugin is under the Apache 2.0 license.  See the [LICENSE](https://gitee.com/sunyurepository/smart-doc/blob/master/license.txt) file for details.
+## Who is using
+> 排名不分先后，更多接入公司，欢迎在[https://gitee.com/sunyurepository/smart-doc/issues/I1594T](https://gitee.com/sunyurepository/smart-doc/issues/I1594T)登记（仅供开源用户参考）
+
+![科大讯飞](https://raw.githubusercontent.com/shalousun/smart-doc/dev/images/known-users/iflytek.png)
+![一加手机](https://raw.githubusercontent.com/shalousun/smart-doc/dev/images/known-users/oneplus.png)
+![小米](https://raw.githubusercontent.com/shalousun/smart-doc/dev/images/known-users/xiaomi.png)
+![远盟健康](https://raw.githubusercontent.com/shalousun/smart-doc/dev/images/known-users/yuanmengjiankang.png)
+![上海普彻信息科技](https://raw.githubusercontent.com/shalousun/smart-doc/dev/images/known-users/puqie_gaitubao_100x100.jpg)
+## Contact
+愿意参与构建smart-doc或者是需要交流问题可以加入qq群：
+
+![qq群](https://raw.githubusercontent.com/shalousun/smart-doc/dev/images/smart-doc-qq.png)
